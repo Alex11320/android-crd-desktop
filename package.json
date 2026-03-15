@@ -1,0 +1,138 @@
+{
+  "name": "android-crd",
+  "version": "2.0.0",
+  "description": "Android Custom ROM Developer - Desktop Edition for Linux",
+  "main": "dist/main/index.js",
+  "author": "Android-CRD Team",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "npm-run-all -p dev:*",
+    "dev:main": "vite build --config vite.main.config.ts --mode development && electron .",
+    "dev:renderer": "vite --config vite.renderer.config.ts",
+    "build": "npm-run-all build:main build:renderer build:python",
+    "build:main": "vite build --config vite.main.config.ts",
+    "build:renderer": "vite build --config vite.renderer.config.ts",
+    "build:python": "echo 'Python code is copied as-is' && cp -r src/python dist/python",
+    "dist": "npm run build && electron-builder",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:deb": "npm run build && electron-builder --linux deb",
+    "dist:appimage": "npm run build && electron-builder --linux AppImage",
+    "postinstall": "electron-builder install-app-deps",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.29.0",
+    "@tanstack/react-query": "^5.90.21",
+    "axios": "^1.13.6",
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.1.7",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "node-pty": "^1.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "socket.io-client": "^4.8.3",
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0",
+    "xterm-addon-web-links": "^0.9.0",
+    "zod": "^4.3.6",
+    "zustand": "^4.4.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.14.0",
+    "@typescript-eslint/parser": "^6.14.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "autoprefixer": "^10.4.21",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.9.1",
+    "eslint": "^8.55.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.5",
+    "npm-run-all": "^4.1.5",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^1.0.4"
+  },
+  "build": {
+    "appId": "com.androidcrd.app",
+    "productName": "Android-CRD",
+    "copyright": "Copyright © 2026 Android-CRD Team",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "resources/**/*",
+      "!resources/udev/*"
+    ],
+    "extraResources": [
+      {
+        "from": "src/python",
+        "to": "python",
+        "filter": ["**/*", "!**/__pycache__"]
+      },
+      {
+        "from": "resources/udev",
+        "to": "udev"
+      }
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "AppImage",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "category": "Development",
+      "maintainer": "Android-CRD Team <team@androidcrd.dev>",
+      "vendor": "Android-CRD Team",
+      "synopsis": "Android Custom ROM Developer Kitchen",
+      "description": "A standalone, portable, offline-first AI modding platform for Android device modification, rooting, and custom ROM development.",
+      "desktop": {
+        "Name": "Android-CRD",
+        "Comment": "Android Custom ROM Developer Kitchen",
+        "Categories": "Development;Utility;System;",
+        "StartupWMClass": "android-crd",
+        "MimeType": "application/zip;application/x-android-package;"
+      },
+      "icon": "build/icons"
+    },
+    "deb": {
+      "depends": [
+        "python3 (>= 3.11)",
+        "python3-pip",
+        "android-tools-adb",
+        "android-tools-fastboot",
+        "libusb-1.0-0",
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ],
+      "recommends": [
+        "libappindicator3-1"
+      ],
+      "afterInstall": "scripts/postinst.sh",
+      "afterRemove": "scripts/postrm.sh"
+    }
+  }
+}

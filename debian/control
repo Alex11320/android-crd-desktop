@@ -1,0 +1,49 @@
+Source: android-crd
+Section: devel
+Priority: optional
+Maintainer: Android-CRD Team <team@androidcrd.dev>
+Build-Depends: debhelper (>= 12),
+               dh-python,
+               python3 (>= 3.11),
+               python3-setuptools,
+               nodejs (>= 20),
+               npm
+Standards-Version: 4.6.0
+Homepage: https://github.com/android-crd/android-crd-desktop
+Vcs-Browser: https://github.com/android-crd/android-crd-desktop
+Vcs-Git: https://github.com/android-crd/android-crd-desktop.git
+Rules-Requires-Root: no
+
+Package: android-crd
+Architecture: amd64 arm64
+Depends: python3 (>= 3.11),
+         python3-pip,
+         python3-venv,
+         android-tools-adb,
+         android-tools-fastboot,
+         libusb-1.0-0,
+         libgtk-3-0,
+         libnotify4,
+         libnss3,
+         libxss1,
+         xdg-utils,
+         libatspi2.0-0,
+         libuuid1,
+         libsecret-1-0,
+         libasound2,
+         ${misc:Depends}
+Recommends: libappindicator3-1
+Description: Android Custom ROM Developer Kitchen
+ Android-CRD is a standalone, portable, offline-first AI modding platform
+ for Android device modification, rooting, and custom ROM development.
+ .
+ Features:
+  - Device detection and management via ADB/Fastboot
+  - ROM kitchen for building custom Android ROMs
+  - Safety-guarded flashing with human approval gates
+  - Integrated terminal with Python backend
+  - AI-powered assistance via Google Gemini
+  - Workspace management for ROM projects
+ .
+ This package provides the desktop application for MX Linux and
+ other Debian-based distributions.

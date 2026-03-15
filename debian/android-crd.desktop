@@ -1,0 +1,21 @@
+[Desktop Entry]
+Name=Android-CRD
+Comment=Android Custom ROM Developer Kitchen
+Comment[es]=Cocina para Desarrollo de ROMs Android
+Comment[fr]=Cuisine pour Développement ROM Android
+Comment[de]=Android-ROM-Entwicklungsküche
+Exec=/usr/lib/android-crd/android-crd %U
+Icon=android-crd
+Type=Application
+StartupNotify=true
+Categories=Development;Utility;System;IDE;
+MimeType=application/zip;application/x-android-package;application/x-java-archive;
+Keywords=android;rom;custom;adb;fastboot;flash;root;modding;development;
+Terminal=false
+StartupWMClass=android-crd
+Actions=NewWorkspace;
+
+[Desktop Action NewWorkspace]
+Name=Open New Workspace
+Exec=/usr/lib/android-crd/android-crd --new-workspace
+Icon=document-new
