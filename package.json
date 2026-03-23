@@ -12,17 +12,19 @@
     "build": "npm-run-all build:main build:renderer build:python",
     "build:main": "vite build --config vite.main.config.ts",
     "build:renderer": "vite build --config vite.renderer.config.ts",
-    "build:python": "echo 'Python code is copied as-is' && cp -r src/python dist/python",
+    "build:python": "echo 'Python code is copied as-is' && mkdir -p dist && cp -r src/python dist/python",
     "dist": "npm run build && electron-builder",
     "dist:linux": "npm run build && electron-builder --linux",
     "dist:deb": "npm run build && electron-builder --linux deb",
     "dist:appimage": "npm run build && electron-builder --linux AppImage",
+    "dist:pacman": "npm run build && electron-builder --linux pacman",
     "postinstall": "electron-builder install-app-deps",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint . --ext .ts,.tsx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "start": "electron ."
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
@@ -44,6 +46,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.40.0",
+    "@tailwindcss/postcss": "^4.2.2",
     "@types/node": "^22.14.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -80,7 +83,10 @@
       {
         "from": "src/python",
         "to": "python",
-        "filter": ["**/*", "!**/__pycache__"]
+        "filter": [
+          "**/*",
+          "!**/__pycache__"
+        ]
       },
       {
         "from": "resources/udev",
@@ -91,11 +97,17 @@
       "target": [
         {
           "target": "deb",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         },
         {
           "target": "AppImage",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "category": "Development",

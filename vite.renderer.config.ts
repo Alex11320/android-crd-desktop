@@ -20,7 +20,7 @@ export default defineConfig({
   },
   css: {
     postcss: {
-      plugins: [require('tailwindcss'), require('autoprefixer')]
+      plugins: [require('@tailwindcss/postcss'), require('autoprefixer')]
     }
   },
   server: {

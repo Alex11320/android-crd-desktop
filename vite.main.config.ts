@@ -16,11 +16,27 @@ export default defineConfig({
         'electron',
         'electron/main',
         'electron/common',
-        'node-pty'
+        'node-pty',
+        'path',
+        'fs',
+        'child_process',
+        'util',
+        'events',
+        'os',
+        'crypto',
+        'stream',
+        'buffer',
+        'http',
+        'https',
+        'url',
+        'net',
+        'tty',
+        'zlib'
       ]
     },
     sourcemap: true,
-    minify: process.env.NODE_ENV === 'production'
+    minify: process.env.NODE_ENV === 'production',
+    target: 'node20'
   },
   resolve: {
     alias: {
