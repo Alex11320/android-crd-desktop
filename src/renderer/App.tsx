@@ -136,7 +136,26 @@ export default function App() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
   const [hasApiKey, setHasApiKey] = useState(false);
-  const [isRoot, setIsRoot] = useState<boolean | null>(null);
+  const [device, setDevice] = useState<any>(null);
+
+  const fetchDevices = async () => {
+    try {
+      const devices = await window.electron.ipcRenderer.invoke('device:list');
+      if (devices && devices.length > 0) {
+        setDevice(devices[0]);
+      } else {
+        setDevice(null);
+      }
+    } catch (error) {
+      console.error('Failed to fetch devices:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDevices();
+    const interval = setInterval(fetchDevices, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const validateMutation = useMutation({
     mutationFn: async (plan: Plan) => {
@@ -164,12 +183,6 @@ export default function App() {
     if (window.aistudio?.hasSelectedApiKey) {
       window.aistudio.hasSelectedApiKey().then(setHasApiKey);
     }
-
-    // Check root status
-    fetch('/api/root-check')
-      .then(res => res.json())
-      .then(data => setIsRoot(data.data.isRoot))
-      .catch(() => setIsRoot(false));
   }, []);
 
   const handleGenerateLogo = async () => {
@@ -370,20 +383,6 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-8">
-        {isRoot === false && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8 p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-4"
-          >
-            <AlertTriangle className="w-6 h-6 text-red-400 shrink-0" />
-            <div>
-              <h3 className="text-sm font-bold text-red-400 uppercase tracking-wider">Root Access Required</h3>
-              <p className="text-xs text-zinc-400 mt-1">ACRD Termux Edition requires root access to perform device operations. Please ensure your device is rooted and you have granted root permissions to Termux.</p>
-            </div>
-          </motion.div>
-        )}
-
         {activeTab === 'kitchen' ? (
           <KitchenWorkspace />
         ) : activeTab === 'guide' ? (
@@ -463,11 +462,22 @@ export default function App() {
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <div className="text-white font-medium">{mockDevice.identity.oem} {mockDevice.identity.model}</div>
-                      <div className="text-xs font-mono text-zinc-500 mt-1">SN: {mockDevice.identity.serial}</div>
+                      {device ? (
+                        <>
+                          <div className="text-white font-medium">{device.model || device.product || 'Unknown Device'}</div>
+                          <div className="text-xs font-mono text-zinc-500 mt-1">SN: {device.serial}</div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-zinc-500 font-medium">No Device Detected</div>
+                          <div className="text-xs font-mono text-zinc-600 mt-1">Connect via USB / ADB</div>
+                        </>
+                      )}
                     </div>
-                    <div className="px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono uppercase">
-                      Tier {mockDevice.capabilities.tier}
+                    <div className={`px-2 py-1 rounded border text-[10px] font-mono uppercase ${
+                      device ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-zinc-800 border-white/5 text-zinc-500'
+                    }`}>
+                      {device ? (device.state || 'ONLINE') : 'OFFLINE'}
                     </div>
                   </div>
                   

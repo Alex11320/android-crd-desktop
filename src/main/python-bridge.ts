@@ -8,6 +8,7 @@
 import { spawn, ChildProcess } from 'child_process';
 import { app } from 'electron';
 import path from 'path';
+import fs from 'fs';
 import { EventEmitter } from 'events';
 
 interface PythonBridgeOptions {
@@ -31,7 +32,7 @@ export class PythonBridge extends EventEmitter {
     this.port = options.port || 0; // 0 = let Python choose
     this.host = options.host || '127.0.0.1';
     this.pythonPath = options.pythonPath || 'python3';
-    this.debug = options.debug || process.env.NODE_ENV === 'development';
+    this.debug = options.debug !== undefined ? options.debug : process.env.NODE_ENV === 'development';
   }
 
   /**
@@ -49,7 +50,28 @@ export class PythonBridge extends EventEmitter {
     if (isDev) {
       pythonModulePath = path.join(__dirname, '../../src/python');
     } else {
+      // In production, the python folder is copied to the resources directory
+      // via electron-builder's extraResources configuration
       pythonModulePath = path.join(process.resourcesPath, 'python');
+      
+      // Fallback for some build configurations where it might be relative to app path
+      if (!fs.existsSync(pythonModulePath)) {
+        pythonModulePath = path.join(app.getAppPath(), 'dist/python');
+      }
+    }
+
+    // Detect virtual environment
+    let pythonExe = this.pythonPath;
+    
+    // Check for venv in the module path (typical for local setup/dev)
+    const venvBinPath = process.platform === 'win32' ? 'venv/Scripts/python.exe' : 'venv/bin/python3';
+    const venvPath = path.join(pythonModulePath, venvBinPath);
+    
+    if (fs.existsSync(venvPath)) {
+      pythonExe = venvPath;
+      if (this.debug) {
+        console.log('[PythonBridge] Using virtual environment:', venvPath);
+      }
     }
 
     const args = [
@@ -60,11 +82,12 @@ export class PythonBridge extends EventEmitter {
     ];
 
     if (this.debug) {
+      console.log('[PythonBridge] Starting Python with exe:', pythonExe);
       console.log('[PythonBridge] Starting Python with args:', args);
       console.log('[PythonBridge] Python module path:', pythonModulePath);
     }
 
-    this.process = spawn(this.pythonPath, args, {
+    this.process = spawn(pythonExe, args, {
       cwd: pythonModulePath,
       env: {
         ...process.env,
@@ -86,7 +109,10 @@ export class PythonBridge extends EventEmitter {
       }
 
       // Check for ready signal
-      if (output.includes('Uvicorn running')) {
+      if (output.includes('Uvicorn running') || output.includes('Application startup complete')) {
+        if (this.debug) {
+          console.log('[PythonBridge] Ready signal detected');
+        }
         this.ready = true;
         this.emit('ready');
       }
@@ -96,9 +122,17 @@ export class PythonBridge extends EventEmitter {
 
     this.process.stderr?.on('data', (data: Buffer) => {
       const output = data.toString();
-      if (this.debug) {
-        console.error('[Python]', output.trim());
+      console.error('[Python ERROR]', output.trim());
+      
+      // Check for ready signal in stderr too
+      if (output.includes('Uvicorn running') || output.includes('Application startup complete')) {
+        if (this.debug) {
+          console.log('[PythonBridge] Ready signal detected');
+        }
+        this.ready = true;
+        this.emit('ready');
       }
+      
       this.emit('stderr', output);
     });
 

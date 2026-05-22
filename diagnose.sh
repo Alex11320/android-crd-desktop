@@ -53,10 +53,21 @@ else
 fi
 
 # Check Python packages
-if command -v pip &> /dev/null || command -v pip3 &> /dev/null; then
-    PIP_CMD=$(command -v pip3 || command -v pip)
+VENV_PIP="src/python/venv/bin/pip"
+if [ -f "$VENV_PIP" ]; then
+    echo "✓ Virtual environment found: src/python/venv"
+    PIP_CMD="$VENV_PIP"
+elif command -v pip3 &> /dev/null; then
+    PIP_CMD="pip3"
+elif command -v pip &> /dev/null; then
+    PIP_CMD="pip"
+else
+    PIP_CMD=""
+fi
+
+if [ -n "$PIP_CMD" ]; then
     echo ""
-    echo "Python packages:"
+    echo "Python packages (via $PIP_CMD):"
     packages=("fastapi" "uvicorn" "pydantic" "requests")
     for pkg in "${packages[@]}"; do
         if $PIP_CMD list 2>/dev/null | grep -i "^$pkg " &> /dev/null; then
@@ -65,6 +76,8 @@ if command -v pip &> /dev/null || command -v pip3 &> /dev/null; then
             echo "  ✗ $pkg (not installed)"
         fi
     done
+else
+    echo "✗ pip not found"
 fi
 echo ""
 

@@ -6,6 +6,13 @@ echo "Android-CRD Setup for CachyOS"
 echo "=========================================="
 echo ""
 
+# Prevent running as root
+if [ "$EUID" -eq 0 ]; then
+    echo "Error: Please do NOT run this script as root or with sudo."
+    echo "The script will ask for sudo password when needed for system tasks."
+    exit 1
+fi
+
 # Check if running on Arch-based system
 if ! command -v pacman &> /dev/null; then
     echo "Warning: This script is designed for CachyOS/Arch-based systems."
@@ -32,8 +39,15 @@ npm install
 
 # Install Python dependencies
 echo ""
-echo "Step 3: Installing Python dependencies..."
-pip install --user -r src/python/requirements.txt
+echo "Step 3: Installing Python dependencies into virtual environment..."
+rm -rf src/python/venv
+python3 -m venv src/python/venv
+source src/python/venv/bin/activate
+# Ensure pip is up to date in venv
+pip install --upgrade pip
+# Install requirements (latest versions to avoid compilation issues)
+pip install -r src/python/requirements.txt
+deactivate
 
 # Build the application
 echo ""
