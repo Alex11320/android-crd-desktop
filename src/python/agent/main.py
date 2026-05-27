@@ -2,7 +2,7 @@ from fastapi import FastAPI
 import uvicorn
 import argparse
 import sys
-from .api.routes import health
+from .api.routes import health, tools
 from .utils.logger import get_logger
 
 logger = get_logger()
@@ -10,6 +10,7 @@ logger = get_logger()
 app = FastAPI(title="ACRD Execution Agent API")
 
 app.include_router(health.router)
+app.include_router(tools.router)
 
 def main():
     parser = argparse.ArgumentParser(description="ACRD Execution Agent API Server")
